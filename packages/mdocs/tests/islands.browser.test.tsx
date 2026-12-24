@@ -184,12 +184,12 @@ describe("the page before any script", () => {
     await mountPage();
     const nodes = islandsOf("disclosure-basic");
 
-    expect(nodes[0]?.hasAttribute("data-mira-theme")).toBe(false);
-    expect(nodes[0]?.hasAttribute("data-mira-density")).toBe(false);
-    expect(nodes[1]?.getAttribute("data-mira-theme")).toBe("light");
-    expect(nodes[2]?.getAttribute("data-mira-density")).toBe("touch");
+    expect(nodes[0]?.hasAttribute("data-sui-theme")).toBe(false);
+    expect(nodes[0]?.hasAttribute("data-sui-density")).toBe(false);
+    expect(nodes[1]?.getAttribute("data-sui-theme")).toBe("light");
+    expect(nodes[2]?.getAttribute("data-sui-density")).toBe("touch");
     expect(nodes[3]?.getAttribute("data-motion")).toBe("reduced");
-    expect(nodes[3]?.getAttribute("data-mira-glass")).toBe("off");
+    expect(nodes[3]?.getAttribute("data-sui-glass")).toBe("off");
   });
 
   it("gives every island its own id space, so a matrix does not collide", async () => {

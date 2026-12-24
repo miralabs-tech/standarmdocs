@@ -34,7 +34,7 @@ const THEMES = { light: "github-light", dark: "github-dark" } as const;
  * The two themes are rendered into the same markup rather than one theme per
  * build: shiki writes the light colour inline and the dark one as a
  * `--shiki-dark` custom property on the same span, so `docs.css` can switch the
- * whole listing on `data-mira-theme` with two rules. That matters here more than
+ * whole listing on `data-sui-theme` with two rules. That matters here more than
  * on most sites — the theme is a *reader's* switch on this one, flipped after the
  * page is built, and a listing coloured for one theme would be the only thing on
  * the page that did not follow it.

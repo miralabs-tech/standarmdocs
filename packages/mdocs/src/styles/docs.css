@@ -6,8 +6,8 @@
  * sheet looks right with nothing else loaded. It spends no `--mira-*`: a site
  * that wants the look of MiraLabs UI loads the theme's sheet after
  * this file, which maps each `--docs-*` onto the library token it stands for.
- * That mapping flips on `data-mira-theme` and `data-mira-density` with the
- * library, which is also why a demo island carrying `data-mira-theme="light"`
+ * That mapping flips on `data-sui-theme` and `data-sui-density` with the
+ * library, which is also why a demo island carrying `data-sui-theme="light"`
  * comes out light on a dark page without a single rule saying so.
  *
  * Plain CSS and not SCSS, deliberately: a compiled sheet is the only thing a
@@ -23,7 +23,7 @@
  * Zero specificity, so any later rule that sets one of these names wins without
  * a fight. The colours are `light-dark()` pairs, and they resolve against the
  * `color-scheme` of the element that spends them: that is what lets an element
- * carrying `data-mira-theme` repaint its own subtree.
+ * carrying `data-sui-theme` repaint its own subtree.
  */
 :where(:root) {
   color-scheme: light dark;
@@ -83,11 +83,11 @@
   }
 }
 
-:where([data-mira-theme="light"]) {
+:where([data-sui-theme="light"]) {
   color-scheme: light;
 }
 
-:where([data-mira-theme="dark"]) {
+:where([data-sui-theme="dark"]) {
   color-scheme: dark;
 }
 
@@ -996,7 +996,7 @@ body {
 
 /*
  * One island per matrix entry, and each one paints its own ground: an island
- * carrying `data-mira-theme="light"` resolves these very tokens to their light
+ * carrying `data-sui-theme="light"` resolves these very tokens to their light
  * values, so a light demo comes out light on a dark page with no rule of its
  * own. Painting the card instead of the island would defeat exactly that.
  *
@@ -1093,18 +1093,18 @@ body {
  * of the library's own.
  *
  * Two selectors and not one: the explicit dark theme, and the auto case, which is
- * the media query with the explicit *light* choice excluded — `[data-mira-theme]`
+ * the media query with the explicit *light* choice excluded — `[data-sui-theme]`
  * absent is auto, and a reader who chose light on a dark system has to get light.
  */
-:root[data-mira-theme="dark"] .shiki,
-:root[data-mira-theme="dark"] .shiki span {
+:root[data-sui-theme="dark"] .shiki,
+:root[data-sui-theme="dark"] .shiki span {
   background-color: var(--shiki-dark-bg) !important;
   color: var(--shiki-dark) !important;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-mira-theme="light"]) .shiki,
-  :root:not([data-mira-theme="light"]) .shiki span {
+  :root:not([data-sui-theme="light"]) .shiki,
+  :root:not([data-sui-theme="light"]) .shiki span {
     background-color: var(--shiki-dark-bg) !important;
     color: var(--shiki-dark) !important;
   }
