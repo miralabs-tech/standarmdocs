@@ -20,6 +20,7 @@ jobs:
           registry-url: https://registry.npmjs.org
       - run: bun install --frozen-lockfile
       - run: bunx playwright install --with-deps chromium
+        working-directory: packages/mdocs
       - run: bun run build
       - run: bun run typecheck
       - run: bun run check:boundary
