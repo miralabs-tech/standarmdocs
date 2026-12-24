@@ -13,9 +13,11 @@ const SCHEME = /^[a-z][a-z0-9+.-]*:/i;
  * `routes` maps each scanned file, relative to the content root, to its route, so
  * the file-to-route mapping stays the scan's own. Absolute URLs, root-relative paths,
  * pure fragments and anything not ending in `.md` are not this function's business.
+ * With several paths for the same file, they are tried in order and an unknown
+ * target is reported from the first.
  */
 export function resolveLink(
-  file: string,
+  from: string | readonly string[],
   href: string,
   routes: ReadonlyMap<string, string>,
 ): LinkResolution | null {
@@ -30,7 +32,10 @@ export function resolveLink(
   } catch {
     decoded = target;
   }
-  const resolved = posix.normalize(posix.join(posix.dirname(file), decoded));
+  const candidates = (typeof from === "string" ? [from] : from).map((file) =>
+    posix.normalize(posix.join(posix.dirname(file), decoded)),
+  );
+  const resolved = candidates.find((candidate) => routes.has(candidate)) ?? candidates[0] ?? decoded;
   const route = routes.get(resolved);
   return route === undefined
     ? { kind: "unknown", resolved }

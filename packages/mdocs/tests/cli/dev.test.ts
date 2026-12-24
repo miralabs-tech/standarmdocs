@@ -666,6 +666,11 @@ describe("mdocs dev with several roots, run for real", () => {
     writeFileSync(join(notes, "sub", "page.md"), "# Sub\n\nText.\n");
     writeFileSync(join(more, "extra.md"), "# Extra\n\n[home](../notes/index.md) [readme](../README.md)\n");
     writeFileSync(join(scratch, "README.md"), "# Readme\n\nText.\n");
+    const app = join(scratch, "store", "app");
+    mkdirSync(app, { recursive: true });
+    writeFileSync(join(app, "plan.md"), "# Plan\n\n[home](../notes/index.md)\n");
+    const linked = join(scratch, "linked");
+    symlinkSync(app, linked, "junction");
     const temp = join(scratch, "tmp");
     mkdirSync(temp);
     const beforeNotes = readdirSync(notes).sort();
@@ -674,7 +679,20 @@ describe("mdocs dev with several roots, run for real", () => {
 
     child = spawn(
       "bun",
-      [cli, "dev", "--root", notes, "--root", `ideas=${more}`, "--root", "=README.md", "--port", "0"],
+      [
+        cli,
+        "dev",
+        "--root",
+        notes,
+        "--root",
+        `ideas=${more}`,
+        "--root",
+        "=README.md",
+        "--root",
+        `plans=${linked}`,
+        "--port",
+        "0",
+      ],
       {
         cwd: scratch,
         env: { ...process.env, TEMP: temp, TMP: temp, TMPDIR: temp },
@@ -698,6 +716,8 @@ describe("mdocs dev with several roots, run for real", () => {
     expect(extra).toContain('href="/"');
     expect(extra).toContain('href="/readme"');
     expect(await (await fetch(`${url}/readme`)).text()).toContain("<h1>Readme</h1>");
+    expect(await (await fetch(`${url}/plans/plan`)).text()).toContain('href="/"');
+    expect(await (await fetch(`${url}/plans/plan/index.md`)).text()).toContain("[home](/index.md)");
 
     expect(readdirSync(notes).sort()).toEqual(beforeNotes);
     expect(readdirSync(more).sort()).toEqual(beforeMore);

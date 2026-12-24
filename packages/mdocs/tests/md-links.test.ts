@@ -3,7 +3,7 @@
  * route the scan gives the target, fragment kept, everything else left alone.
  */
 
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -67,6 +67,16 @@ describe("resolveLink", () => {
     expect(resolveLink("a/b.md", "../nope.md", ROUTES)).toEqual({
       kind: "unknown",
       resolved: "nope.md",
+    });
+  });
+
+  it("tries several paths in order and reports an unknown target from the first", () => {
+    expect(resolveLink(["gone/a.md", "a/b.md"], "c.md", ROUTES)).toMatchObject({ route: "/a/c" });
+    expect(resolveLink(["a/b.md", "x/y.md"], "index.md", ROUTES)).toMatchObject({ route: "/x" });
+    expect(resolveLink(["x/y.md", "a/b.md"], "../index.md", ROUTES)).toMatchObject({ route: "/" });
+    expect(resolveLink(["gone/a.md", "a/b.md"], "nope.md", ROUTES)).toEqual({
+      kind: "unknown",
+      resolved: "gone/nope.md",
     });
   });
 });
@@ -218,5 +228,42 @@ describe("scanContent links across roots", () => {
     const pages = scanContent({ roots, links: "warn" });
     expect(warn).toHaveBeenCalledOnce();
     expect(html(pages[0])).toContain('href="../nope.md"');
+  });
+
+  it("links from a junction root to its declared neighbours, the real path first", () => {
+    const app = join(contentDir, "store", "app");
+    const shared = join(contentDir, "store", "shared");
+    const twinReal = join(contentDir, "store", "twin");
+    const notes = join(contentDir, "proj", "notes");
+    const design = join(contentDir, "proj", "design");
+    const twinDeclared = join(contentDir, "proj", "twin");
+    put(
+      join(app, "roadmap.md"),
+      "[d](../design/index.md#x) [s](../shared/a.md) [t](../twin/index.md) [n](../nope.md)",
+    );
+    put(join(design, "index.md"), "Design.");
+    put(join(shared, "a.md"), "A.");
+    put(join(twinReal, "index.md"), "Real twin.");
+    put(join(twinDeclared, "index.md"), "Declared twin.");
+    symlinkSync(app, notes, "junction");
+
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const pages = scanContent({
+      roots: [
+        { dir: notes, prefix: "" },
+        { dir: design, prefix: "design" },
+        { dir: shared, prefix: "shared" },
+        { dir: twinReal, prefix: "twin-real" },
+        { dir: twinDeclared, prefix: "twin-declared" },
+      ],
+      links: "warn",
+    });
+    const out = html(pages.find((p) => p.route === "/roadmap"));
+    expect(out).toContain('href="/design#x"');
+    expect(out).toContain('href="/shared/a"');
+    expect(out).toContain('href="/twin-real"');
+    expect(out).toContain('href="../nope.md"');
+    expect(warn).toHaveBeenCalledOnce();
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("/store/nope.md,"));
   });
 });

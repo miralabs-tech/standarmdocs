@@ -3,6 +3,10 @@
 All notable changes to `@standarx/mdocs` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.2]
+
+- A relative `.md` link written in a root that is a junction or a symlink reaches the pages of the roots beside the declared path. It is resolved from the real file first, as before, then from the path the root was given as. The pages, their `index.md` copies and `llms-full.txt` all follow.
+
 ## [0.4.1]
 
 - The language switcher is drawn like the axis switch: the current language no longer takes the accent fill of the current page.
