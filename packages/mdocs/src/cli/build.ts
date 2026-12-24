@@ -179,8 +179,8 @@ function loadSources(
 interface UiPackage {
   /** The UI package's entry, which exports `wireNavDrawer`, `wireSearch` and `hydrateAsks`. */
   readonly entry: string;
-  /** The library's sheet, which the drawer needs, when the package declares one. */
-  readonly library?: string | undefined;
+  /** The library's sheets, which the drawer needs, when the package declares any. */
+  readonly library?: readonly string[] | undefined;
   /** The ask blocks' sheet, needed only when the questions are islands. */
   readonly ask: string;
   /** The search palette's sheet, which the palette needs on every page. */
@@ -210,21 +210,23 @@ function packageDir(file: string, name: string): string | null {
 }
 
 /**
- * The library sheet a package declares it needs, resolved from that package, or
+ * The library sheets a package declares it needs, resolved from that package, or
  * undefined when it declares none.
  *
- * The package says so in its own manifest, `"mdocs": { "library": "<specifier>" }`,
- * so this engine never names the design system it is dressed with: the package that
- * depends on it is the one that knows where its sheet is.
+ * The package says so in its own manifest, `"mdocs": { "library": "<specifier>" }`
+ * or a list of them in cascade order, so this engine never names the design system
+ * it is dressed with: the package that depends on it is the one that knows where
+ * its sheets are. A sheet that does not resolve fails the build.
  */
-function declaredLibrary(file: string, name: string): string | undefined {
+function declaredLibrary(file: string, name: string): readonly string[] | undefined {
   const dir = packageDir(file, name);
   if (dir === null) return undefined;
   const manifest = JSON.parse(readFileSync(join(dir, "package.json"), "utf8")) as {
-    mdocs?: { library?: unknown };
+    mdocs?: { library?: string | readonly string[] };
   };
-  const specifier = manifest.mdocs?.library;
-  return typeof specifier === "string" ? Bun.resolveSync(specifier, dir) : undefined;
+  const declared = manifest.mdocs?.library;
+  if (declared === undefined) return undefined;
+  return [declared].flat().map((specifier) => Bun.resolveSync(specifier, dir));
 }
 
 /**
@@ -237,18 +239,19 @@ function declaredLibrary(file: string, name: string): string | undefined {
  */
 function resolveUi(root: string): UiPackage | null {
   for (const from of [root, process.cwd()]) {
+    let entry: string;
     try {
-      const entry = Bun.resolveSync("@standardoc/ui", from);
-      const here = dirname(entry);
-      return {
-        entry,
-        library: declaredLibrary(entry, "@standardoc/ui"),
-        ask: join(here, "styles", "ask.css"),
-        search: join(here, "styles", "search.css"),
-      };
+      entry = Bun.resolveSync("@standardoc/ui", from);
     } catch {
       continue;
     }
+    const here = dirname(entry);
+    return {
+      entry,
+      library: declaredLibrary(entry, "@standardoc/ui"),
+      ask: join(here, "styles", "ask.css"),
+      search: join(here, "styles", "search.css"),
+    };
   }
   return null;
 }
@@ -256,8 +259,8 @@ function resolveUi(root: string): UiPackage | null {
 interface ThemePackage {
   /** The theme's sheet, which maps the kit's `--docs-*` tokens onto the library's. */
   readonly theme: string;
-  /** The library's sheet, when the theme package declares one. */
-  readonly library?: string | undefined;
+  /** The library's sheets, when the theme package declares any. */
+  readonly library?: readonly string[] | undefined;
 }
 
 /**
@@ -265,20 +268,18 @@ interface ThemePackage {
  *
  * Looked up like `resolveUi`: from the site's root and then from the cwd. The
  * package is private and nothing here depends on it; a build that finds it links
- * the library's sheet before the site's own and the theme after them, one that
+ * the library's sheets before the site's own and the theme after them, one that
  * does not leaves the site's sheets as they are.
  */
 function resolveTheme(root: string): ThemePackage | null {
   for (const from of [root, process.cwd()]) {
+    let theme: string;
     try {
-      const theme = Bun.resolveSync("@standardoc/theme/theme.css", from);
-      return {
-        theme,
-        library: declaredLibrary(theme, "@standardoc/theme"),
-      };
+      theme = Bun.resolveSync("@standardoc/theme/theme.css", from);
     } catch {
       continue;
     }
+    return { theme, library: declaredLibrary(theme, "@standardoc/theme") };
   }
   return null;
 }
@@ -286,7 +287,8 @@ function resolveTheme(root: string): ThemePackage | null {
 /**
  * The order is the cascade: `before`, then the config's sheets, then `after`.
  * A sheet whose name was already copied is skipped wherever it comes from, so a
- * config that lists the library or the theme itself is left as it wrote it.
+ * config that lists the library or the theme itself is left as it wrote it. When
+ * the two are not the same sheet, the one skipped is named in a warning.
  */
 function copyStylesheets(
   config: ResolvedConfig,
@@ -295,15 +297,21 @@ function copyStylesheets(
   after: readonly string[],
 ): readonly string[] {
   const hrefs: string[] = [];
-  const copied = new Set<string>();
+  const copied = new Map<string, string>();
   // Keyed by name, not path: two installs of one sheet land on the same
   // `/assets/` file, and the second would only add a duplicate link.
   const copy = (source: string): void => {
     const name = basename(source);
-    if (copied.has(name)) return;
-    copied.add(name);
+    const first = copied.get(name);
+    if (first !== undefined) {
+      if (!readFileSync(first).equals(readFileSync(source))) {
+        console.warn(`stylesheet skipped: ${source} has the name of ${first}, already linked`);
+      }
+      return;
+    }
     mkdirSync(join(config.outDir, "assets"), { recursive: true });
     copyFileSync(source, join(config.outDir, "assets", name));
+    copied.set(name, source);
     hrefs.push(withBase(base, `/assets/${name}`));
   };
   for (const source of before) copy(source);
@@ -497,7 +505,7 @@ async function buildWith(
   const stylesheets = copyStylesheets(
     config,
     base,
-    library === undefined ? [] : [library],
+    library ?? [],
     [
       ...(ui === null ? [] : [ui.search]),
       ...(asksLive && ui !== null ? [ui.ask] : []),
