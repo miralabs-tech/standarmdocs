@@ -3,6 +3,10 @@
 All notable changes to `@standarx/mdocs` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.5.1]
+
+- Published from GitHub Actions through npm's trusted publisher, without a token. The package itself is unchanged from 0.5.0.
+
 ## [0.5.0]
 
 - Breaking: the axes are written as `data-sui-theme`, `data-sui-density` and `data-sui-glass`, the names standarui and its themes read, instead of `data-mira-theme`, `data-mira-density` and `data-mira-glass`. The page's theme switch now reaches the demos of a standarui site. A stylesheet that selects the old names has to be updated; `data-motion` is unchanged.
