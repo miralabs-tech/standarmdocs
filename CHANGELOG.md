@@ -3,9 +3,11 @@
 All notable changes to `@standarx/mdocs` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.5.0]
 
 - Breaking: the axes are written as `data-sui-theme`, `data-sui-density` and `data-sui-glass`, the names standarui and its themes read, instead of `data-mira-theme`, `data-mira-density` and `data-mira-glass`. The page's theme switch now reaches the demos of a standarui site. A stylesheet that selects the old names has to be updated; `data-motion` is unchanged.
+- `mdocs.library`, in the manifest of the UI or theme package that dresses a site, takes a list of sheets in cascade order as well as a single one. A declared sheet that does not resolve now fails the build and is named, where the whole package used to be taken for missing.
+- A sheet skipped because another one of the same name is already linked is reported when the two differ.
 
 ## [0.4.2]
 
