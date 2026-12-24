@@ -192,7 +192,7 @@ mdocs dev [--root [<prefix>=]<path>]... [--write] [--port <n>] [--chrome=auto|li
 | `--write` | Serve `POST /__ask`, which writes the answers of `ask` fences back into the Markdown files. |
 | `--port <n>` | The port to listen on: default 4400, `0` for any free one. |
 
-Two roots that claim the same route, or one inside another, are an error naming the files. A relative `.md` link is resolved from the real file it is written in, so a page can link to a page of another root. Only the cwd's `mdocs.config.ts` counts; the config of a root is ignored.
+Two roots that claim the same route, or one inside another, are an error naming the files. A relative `.md` link is resolved from the real file it is written in, then from the path the root was given as, so a page can link to a page of another root even when its own root is a junction or a symlink. Only the cwd's `mdocs.config.ts` counts; the config of a root is ignored.
 
 `mdocs` with no command prints the usage and exits 1; an unknown command or a bad flag value exits 2.
 

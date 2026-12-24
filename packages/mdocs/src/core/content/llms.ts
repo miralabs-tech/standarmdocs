@@ -48,7 +48,7 @@ export interface PageMarkdownContext {
 
 function relinked(
   body: string,
-  file: string,
+  file: string | readonly string[],
   files: ReadonlyMap<string, string>,
   base: string,
 ): string {
@@ -202,7 +202,7 @@ export function pageMarkdown(
     readonly title: string;
     readonly description: string | undefined;
     readonly seeAlso?: readonly SeeAlsoLink[] | undefined;
-    readonly file?: string | undefined;
+    readonly file?: string | readonly string[] | undefined;
   },
   context: PageMarkdownContext,
 ): string {

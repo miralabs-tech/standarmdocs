@@ -251,9 +251,11 @@ const key = (path: string): string => path.split(sep).join(posix.sep);
  *
  * With several roots the route table is the union of their virtual paths, a
  * root's prefix in front of the path inside it. A relative link is resolved from
- * the real file it was written in and mapped back through every root's real
- * files, so a page can link to one that sits under another root. Two roots that
- * claim the same route are an error, naming both files.
+ * the real file it was written in first, then from the path the root was given
+ * as, so a root that is a junction or a symlink can still link to its declared
+ * neighbours. It is mapped back through every root's files, so a page can link
+ * to one that sits under another root. Two roots that claim the same route are
+ * an error, naming both files.
  */
 export function scanContent(options: ScanOptions): readonly PageModel[] {
   const roots = rootsOf(options);
@@ -283,7 +285,7 @@ export function scanContent(options: ScanOptions): readonly PageModel[] {
     const { rel } = source;
     const { route, group } = source.placement;
     const link = (href: string): string => {
-      const resolution = resolveLink(key(source.real), href, routes);
+      const resolution = resolveLink([key(source.real), key(source.path)], href, routes);
       if (resolution === null) return rootedHref(base, href);
       if (resolution.kind === "route") {
         return withBase(base, `${resolution.route}${resolution.fragment}`);

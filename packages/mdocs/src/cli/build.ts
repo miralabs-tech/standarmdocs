@@ -598,7 +598,9 @@ async function buildWith(
 
       const text = pageMarkdown(
         readSource(config, page),
-        page.origin === undefined ? page : { ...page, file: posixPath(realpathOf(page.origin.path)) },
+        page.origin === undefined
+          ? page
+          : { ...page, file: [posixPath(realpathOf(page.origin.path)), posixPath(page.origin.path)] },
         { api, entries, files, base, labels },
       );
       markdown.set(page.route, text);
