@@ -8,11 +8,11 @@
  *
  * Two things the plan got wrong and the format has to get right:
  *
- *  - motion is `data-motion`, not `data-mira-motion`. It is the one axis that
+ *  - motion is `data-motion`, not `data-sui-motion`. It is the one axis that
  *    predates the prefix, and writing the prefixed name would style nothing.
  *  - an empty value is not a value. The toolbar removed the attribute for "auto"
- *    rather than setting it to `""`, because `[data-mira-density="desktop"]` and
- *    `[data-mira-density]` are different selectors and the auto case is the
+ *    rather than setting it to `""`, because `[data-sui-density="desktop"]` and
+ *    `[data-sui-density]` are different selectors and the auto case is the
  *    absence. A renderer that writes `density=""` produces a page whose density
  *    never follows the pointer, and nothing in the CSS says so.
  *
@@ -27,10 +27,10 @@ export interface Axes {
 }
 
 const ATTRIBUTE = {
-  theme: "data-mira-theme",
-  density: "data-mira-density",
+  theme: "data-sui-theme",
+  density: "data-sui-density",
   motion: "data-motion",
-  glass: "data-mira-glass",
+  glass: "data-sui-glass",
 } as const satisfies Record<keyof Axes, string>;
 
 const AXIS_NAMES = Object.keys(ATTRIBUTE) as (keyof Axes)[];
@@ -82,7 +82,7 @@ export const MIRALABS_MATRIX: readonly Axes[] = [
  * offering a button nobody presses.
  *
  * `""` is the auto entry, and it is the absence of the attribute rather than an
- * empty one — `[data-mira-density="desktop"]` and `[data-mira-density]` are
+ * empty one — `[data-sui-density="desktop"]` and `[data-sui-density]` are
  * different selectors, and a page that writes `density=""` is a page whose
  * density never follows the pointer.
  */

@@ -3,6 +3,10 @@
 All notable changes to `@standarx/mdocs` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+- Breaking: the axes are written as `data-sui-theme`, `data-sui-density` and `data-sui-glass`, the names standarui and its themes read, instead of `data-mira-theme`, `data-mira-density` and `data-mira-glass`. The page's theme switch now reaches the demos of a standarui site. A stylesheet that selects the old names has to be updated; `data-motion` is unchanged.
+
 ## [0.4.2]
 
 - A relative `.md` link written in a root that is a junction or a symlink reaches the pages of the roots beside the declared path. It is resolved from the real file first, as before, then from the path the root was given as. The pages, their `index.md` copies and `llms-full.txt` all follow.

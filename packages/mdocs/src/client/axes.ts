@@ -39,8 +39,8 @@ function reflect(root: Element): void {
  * there is no lifecycle to attach to and nothing to tear down.
  *
  * Setting an axis to `""` removes the attribute rather than writing an empty one,
- * and that is the whole auto case — `[data-mira-density="desktop"]` and
- * `[data-mira-density]` are different selectors, so an empty value is a density
+ * and that is the whole auto case — `[data-sui-density="desktop"]` and
+ * `[data-sui-density]` are different selectors, so an empty value is a density
  * that never follows the pointer again.
  */
 export function wireAxisControls(document: Document): void {
