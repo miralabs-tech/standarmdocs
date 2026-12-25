@@ -11,7 +11,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
 import { SIDEBAR_BOOT_BODY, SIDEBAR_CLOSED_KEY, SIDEBAR_SCROLL_KEY } from "../src/core/sidebar";
-import { type ChromeEntry, StaticChrome } from "../src/react/chrome";
+import { type ChromeEntry, type ChromeLanguage, StaticChrome } from "../src/react/chrome";
 
 // Eight categories of eight pages: a column far taller than the 240px it is
 // given, so that a page in the last category starts out of view.
@@ -31,10 +31,16 @@ const ENTRIES: readonly ChromeEntry[] = CATEGORIES.flatMap((category) =>
 
 const hosts: HTMLElement[] = [];
 
-function mount(current: string): HTMLElement {
+function mount(current: string, languages?: readonly ChromeLanguage[]): HTMLElement {
   const host = document.createElement("div");
   host.innerHTML = renderToStaticMarkup(
-    createElement(StaticChrome, { categories: CATEGORIES, entries: ENTRIES, current, degraded: null }),
+    createElement(StaticChrome, {
+      categories: CATEGORIES,
+      entries: ENTRIES,
+      current,
+      degraded: null,
+      ...(languages === undefined ? {} : { languages }),
+    }),
   );
   document.body.append(host);
   hosts.push(host);
@@ -90,6 +96,21 @@ describe("the sidebar's boot script", () => {
 
     expect(sidebar.scrollTop).toBeGreaterThan(0);
     expect(inView(sidebar, current(sidebar))).toBe(true);
+  });
+
+  it("follows the current page and not the current language of the switcher above it", () => {
+    localStorage.setItem(SIDEBAR_CLOSED_KEY, JSON.stringify(["c7"]));
+    const sidebar = mount("/c7/p7", [
+      { locale: "en", label: "English", href: "/en/c7/p7", current: true },
+      { locale: "fr", label: "Français", href: "/fr/c7/p7", current: false },
+    ]);
+    const link = sidebar.querySelector<HTMLElement>('details a[aria-current="page"]');
+    if (link === null) throw new Error("no current page link");
+
+    boot(sidebar);
+
+    expect(details(sidebar, "c7").open).toBe(true);
+    expect(inView(sidebar, link)).toBe(true);
   });
 
   it("restores the position the tab last saved, when the current link is inside it", () => {

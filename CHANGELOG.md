@@ -9,6 +9,7 @@ All notable changes to `@standarx/mdocs` are documented here. The format follows
 - Under 40rem each row of a props table stacks: name, then type, then notes. The column headings are not shown there.
 - A long inline code span in prose wraps instead of overflowing the page.
 - On a narrow screen an anchor no longer lands under the top bar.
+- On a site with several locales the sidebar scrolls to the current page and unfolds its category again: it took the current language of the switcher for the current page.
 
 ## [0.5.1]
 
