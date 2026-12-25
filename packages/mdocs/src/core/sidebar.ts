@@ -69,8 +69,8 @@ export const SIDEBAR_BOOT_BODY = [
   `var K=${JSON.stringify(SIDEBAR_SCROLL_KEY)},C=${JSON.stringify(SIDEBAR_CLOSED_KEY)},A=${JSON.stringify(SIDEBAR_CATEGORY)};`,
   "function closed(){try{var v=JSON.parse(localStorage.getItem(C)||\"[]\");return v instanceof Array?v:[]}catch(e){return []}}",
   "var list=closed();for(var i=0;i<list.length;i++){var d=s.querySelector('details['+A+'=\"'+String(list[i]).replace(/[^\\w-]/g,\"\")+'\"]');if(d)d.removeAttribute(\"open\")}",
-  // The language switcher above the pages marks its own current link the same way.
-  "var cur=s.querySelector('nav:not(.mira-docs__languages) [aria-current=\"page\"]');",
+  // Looked for in the page lists only: the language switcher marks its own current link the same way.
+  "var cur=s.querySelector('.mira-docs__lead [aria-current=\"page\"],details [aria-current=\"page\"]');",
   "var own=cur&&cur.closest(\"details\");if(own)own.setAttribute(\"open\",\"\");",
   "function place(){",
   "var top=null;try{top=sessionStorage.getItem(K)}catch(e){}",
