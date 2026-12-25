@@ -112,7 +112,7 @@ Entry points of the package:
 - **Base path.** `base: "/docs/"` (or `--base=/docs/`) prefixes every emitted URL, for a host that serves the site below its root.
 - **Locales.** `locales: ["en", "fr"]` builds one site per language from `contentDir/<locale>/`, with a language switcher, `hreflang` alternates, a root that redirects to the first language, and an `llms.txt` and a search index per language. The chrome's own strings come in English and French and can be overridden.
 - **llms.txt.** The build writes `llms.txt` (following [llmstxt.org](https://llmstxt.org)), `llms-full.txt` and an `index.md` beside every page, written from the source Markdown rather than from the HTML.
-- **Auto chrome.** The sidebar, the table of contents, the axis switcher and the See also list are rendered for you. `--chrome=auto` is the default and wires the interactive behaviours when the optional interactive package resolves, and stays static without a banner when it does not.
+- **Auto chrome.** The sidebar, the table of contents, the axis switcher and the See also list are rendered for you. `--chrome=auto` is the default and wires the interactive behaviours when the optional interactive package resolves, and stays static without a banner when it does not. On a narrow screen the sidebar folds behind a menu button that needs no script.
 - **Tab strips.** `tabs: ["Keyboard", "Parts", "Props"]` folds the trailing `##` sections of a page into a tab strip.
 - **A script hook.** `scripts` lists modules the generated entry bundles for their side effects, on every page.
 - **GitHub anchors.** `headingSlugs: "github"` gives the anchors GitHub renders for the same Markdown.

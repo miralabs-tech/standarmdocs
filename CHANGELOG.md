@@ -3,6 +3,13 @@
 All notable changes to `@standarx/mdocs` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.5.2]
+
+- On a screen narrower than 64rem the sidebar folds behind a menu button in a sticky top bar. It is a native popover and needs no script; `Labels` gains `menu`. An interactive package that mounts its own trigger in the bar still replaces the button.
+- Under 40rem each row of a props table stacks: name, then type, then notes. The column headings are not shown there.
+- A long inline code span in prose wraps instead of overflowing the page.
+- On a narrow screen an anchor no longer lands under the top bar.
+
 ## [0.5.1]
 
 - Published from GitHub Actions through npm's trusted publisher, without a token. The package itself is unchanged from 0.5.0.
