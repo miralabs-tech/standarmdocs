@@ -165,4 +165,37 @@ describe("the chrome on a phone", () => {
     expect(buttons).toHaveLength(1);
     expect(buttons[0]?.textContent).toBe("Drawer");
   });
+
+  it("stacks a props table's rows without widening the page", async () => {
+    const host = await mount(360, 780, [{ kind: "props", name: "thing" }]);
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(360);
+
+    const name = find(host, 'th[scope="row"]');
+    const [type, notes] = [...(name.parentElement as HTMLElement).querySelectorAll("td")];
+    if (type === undefined || notes === undefined) throw new Error("no cells");
+    const boxes = [name, type, notes].map((cell) => cell.getBoundingClientRect());
+    expect(boxes[1]?.top).toBeGreaterThan(boxes[0]?.top as number);
+    expect(boxes[2]?.top).toBeGreaterThan(boxes[1]?.top as number);
+    expect(boxes[1]?.left).toBe(boxes[0]?.left);
+    expect(boxes[2]?.left).toBe(boxes[0]?.left);
+    expect(display(find(host, "thead"))).toBe("none");
+
+    const band = find(host, 'th[scope="rowgroup"]');
+    const under = [band, band.parentElement as HTMLElement].reduce(
+      (sum, node) => sum + parseFloat(getComputedStyle(node).borderBottomWidth),
+      0,
+    );
+    expect(under).toBe(1);
+
+    await page.viewport(700, 780);
+    expect(display(name.parentElement as HTMLElement)).toBe("table-row");
+    expect(display(find(host, "thead"))).not.toBe("none");
+  });
+
+  it("wraps a long inline code instead of widening the page", async () => {
+    const url = `https://example.com/${"a".repeat(100)}`;
+    await mount(360, 780, [{ kind: "html", html: `<p>See <code>${url}</code>.</p>` }]);
+    expect(url).toHaveLength(120);
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(360);
+  });
 });

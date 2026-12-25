@@ -524,6 +524,7 @@ body {
 }
 
 .mira-docs__prose :not(pre) > code {
+  overflow-wrap: break-word;
   padding: 0.1em 0.35em;
   border-radius: var(--docs-radius-2xs);
   background: var(--docs-fill);
@@ -881,8 +882,9 @@ body {
  * is deliberate rather than a near miss, since its uppercase would uppercase
  * `DialogMachineProps`, an identifier the reader has to type.
  *
- * No `display` on anything here. Nothing in a props table is script-toggled, and
- * the tab strip's `:not([hidden])` rule stays the only one that needs the care.
+ * No `display` on anything here, the stacking below 40rem further down being the
+ * exception. Nothing in a props table is script-toggled, and the tab strip's
+ * `:not([hidden])` rule stays the only one that needs the care.
  */
 .mira-docs__props th[scope="rowgroup"] {
   padding-block: var(--docs-space-4) var(--docs-space-2);
@@ -908,6 +910,47 @@ body {
    simply does not match, the air belonging to the group and not to the top. */
 .mira-docs__props tbody:first-of-type th[scope="rowgroup"] {
   padding-block-start: var(--docs-space-2);
+}
+
+/* On a phone three columns have no room: each row stacks, and the hairline
+   belongs to the row instead of its cells. */
+@media (width < 40rem) {
+  .mira-docs__props,
+  .mira-docs__props :is(caption, tbody, tr, th, td) {
+    display: block;
+    width: auto;
+  }
+
+  .mira-docs__props thead {
+    display: none;
+  }
+
+  .mira-docs__props tbody tr {
+    border-block-end: var(--docs-border-width-thin) solid var(--docs-border);
+  }
+
+  .mira-docs__props :is(th, td) {
+    border-block-end: none;
+  }
+
+  .mira-docs__props th[scope="row"] {
+    width: auto;
+    padding-block: var(--docs-space-3) 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .mira-docs__props td {
+    padding-block: var(--docs-space-1) 0;
+  }
+
+  .mira-docs__props td:last-child {
+    padding-block-end: var(--docs-space-3);
+  }
+
+  .mira-docs__props td.mira-docs__definition {
+    padding-block: var(--docs-space-3);
+  }
 }
 
 /* ------------------------------------------------------------------------- */
