@@ -32,7 +32,7 @@ const config: ViteUserConfig = defineConfig({
           deps: {
             optimizer: {
               web: {
-                include: ["react", "react-dom", "react-dom/client", "react-dom/static"],
+                include: ["react", "react-dom", "react-dom/client", "react-dom/static", "minisearch"],
               },
             },
           },

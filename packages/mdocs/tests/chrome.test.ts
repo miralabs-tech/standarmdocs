@@ -18,6 +18,7 @@ import {
   type ChromeProps,
   NavBar,
   placeEntries,
+  SearchDialog,
   StaticChrome,
 } from "../src/react/chrome";
 import { LabelsContext } from "../src/react/labels-context";
@@ -208,5 +209,26 @@ describe("the search mounts", () => {
     expect(html.match(/data-mira-search=""/g)).toHaveLength(1);
     expect(html).toContain('<span class="mira-docs__bar-search" data-mira-search=""></span>');
     expect(html.indexOf("Docs")).toBeLessThan(html.indexOf("data-mira-search"));
+  });
+
+  it("holds the trigger in both mounts of a page with an index", () => {
+    const trigger =
+      '<button type="button" class="mira-docs__search-trigger" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">Search <kbd>Ctrl K</kbd></button>';
+    expect(render({ searchIndex: "/search-index.json" })).toContain(
+      `<div class="mira-docs__search" data-mira-search="">${trigger}</div>`,
+    );
+    expect(
+      renderToStaticMarkup(createElement(NavBar, { siteName: "Docs", search: true })),
+    ).toContain(`<span class="mira-docs__bar-search" data-mira-search="">${trigger}</span>`);
+  });
+
+  it("has a dialog carrying the index's URL and the status texts", () => {
+    const html = renderToStaticMarkup(createElement(SearchDialog, { index: "/docs/search-index.en.json" }));
+    expect(html).toContain('data-mira-search-index="/docs/search-index.en.json"');
+    expect(html).toContain('data-loading="Loading…"');
+    expect(html).toContain('data-error="Could not load the search index."');
+    expect(html).toContain('data-none="No results."');
+    expect(html).toContain('data-one="1 result."');
+    expect(html).toContain('data-many="{count} results."');
   });
 });

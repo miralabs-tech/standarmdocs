@@ -38,7 +38,7 @@ describe("generate", () => {
 
   it("wires the drawer from the ui package when it resolves", () => {
     const source = entryOf({ ui: join(tmpdir(), "ui", "index.ts"), asks: false });
-    expect(source).toContain("import { wireNavDrawer, wireSearch } from ");
+    expect(source).toContain("import { wireNavDrawer } from ");
     expect(source).toContain("wireNavDrawer(document);");
     expect(source).not.toContain("hydrateAsks");
     expect(source).not.toContain("kit/react/drawer");
@@ -46,7 +46,7 @@ describe("generate", () => {
 
   it("adds the ask islands after the demos when they are hydrated", () => {
     const source = entryOf({ ui: join(tmpdir(), "ui", "index.ts"), asks: true });
-    expect(source).toContain("import { wireNavDrawer, wireSearch, hydrateAsks } from ");
+    expect(source).toContain("import { wireNavDrawer, hydrateAsks } from ");
     expect(source.indexOf("wireNavDrawer(document);")).toBeLessThan(
       source.indexOf("hydrateIslands(document"),
     );
@@ -55,22 +55,23 @@ describe("generate", () => {
     );
   });
 
-  it("wires the search palette after the drawer and before the islands hydrate", () => {
+  it("wires the kit's search before the drawer and before the islands hydrate", () => {
     const source = entryOf({ ui: join(tmpdir(), "ui", "index.ts"), asks: false });
-    expect(source).toContain("wireSearch(document);");
-    expect(source.indexOf("wireNavDrawer(document);")).toBeLessThan(
-      source.indexOf("wireSearch(document);"),
+    expect(source).toContain('import { wireSearch } from "@standarx/mdocs/client/search";');
+    expect(source).toContain("wireToc(document);\nwireSearch(document);\n");
+    expect(source.indexOf("wireSearch(document);")).toBeLessThan(
+      source.indexOf("wireNavDrawer(document);"),
     );
     expect(source.indexOf("wireSearch(document);")).toBeLessThan(
       source.indexOf("hydrateIslands(document"),
     );
   });
 
-  it("leaves the drawer and the palette out without the ui package", () => {
+  it("leaves the drawer out without the ui package, and keeps the search", () => {
     const source = entryOf();
     expect(source).not.toContain("wireNavDrawer");
-    expect(source).not.toContain("wireSearch");
     expect(source).not.toContain("drawer");
-    expect(source).toContain("wireToc(document);\nvoid hydrateIslands");
+    expect(source).toContain('import { wireSearch } from "@standarx/mdocs/client/search";');
+    expect(source).toContain("wireToc(document);\nwireSearch(document);\nvoid hydrateIslands");
   });
 });

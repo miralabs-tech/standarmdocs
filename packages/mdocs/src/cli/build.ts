@@ -177,14 +177,12 @@ function loadSources(
 }
 
 interface UiPackage {
-  /** The UI package's entry, which exports `wireNavDrawer`, `wireSearch` and `hydrateAsks`. */
+  /** The UI package's entry, which exports `wireNavDrawer` and `hydrateAsks`. */
   readonly entry: string;
   /** The library's sheets, which the drawer needs, when the package declares any. */
   readonly library?: readonly string[] | undefined;
   /** The ask blocks' sheet, needed only when the questions are islands. */
   readonly ask: string;
-  /** The search palette's sheet, which the palette needs on every page. */
-  readonly search: string;
 }
 
 function manifestName(manifest: string): unknown {
@@ -250,7 +248,6 @@ function resolveUi(root: string): UiPackage | null {
       entry,
       library: declaredLibrary(entry, "@standardoc/ui"),
       ask: join(here, "styles", "ask.css"),
-      search: join(here, "styles", "search.css"),
     };
   }
   return null;
@@ -507,7 +504,6 @@ async function buildWith(
     base,
     library ?? [],
     [
-      ...(ui === null ? [] : [ui.search]),
       ...(asksLive && ui !== null ? [ui.ask] : []),
       ...(theme === null ? [] : [theme.theme]),
     ],
@@ -573,6 +569,7 @@ async function buildWith(
       base,
       matrix,
       ...(config.siteName === undefined ? {} : { siteName: config.siteName }),
+      searchIndex: withBase(base, `/${searchIndexFile(locale)}`),
       ...(locales === undefined || locales.length < 2 || locale === undefined
         ? {}
         : { languages: languagesFor(locales, config, routes, base, locale, route) }),
@@ -652,18 +649,16 @@ async function buildWith(
 
     const llms = llmsTxt(site, placement);
     const full = llmsFull(placement, markdown, base);
-    const index = ui === null ? undefined : JSON.stringify(searchIndex(pages, { api }));
+    const index = JSON.stringify(searchIndex(pages, { api }));
     const targets = [join(config.outDir, locale ?? "")];
     if (locale !== undefined && position === 0) targets.push(config.outDir);
     for (const dir of targets) {
       await Bun.write(join(dir, "llms.txt"), llms);
       await Bun.write(join(dir, "llms-full.txt"), full);
     }
-    if (index !== undefined) {
-      await Bun.write(join(config.outDir, searchIndexFile(locale)), index);
-      if (locale !== undefined && position === 0) {
-        await Bun.write(join(config.outDir, searchIndexFile()), index);
-      }
+    await Bun.write(join(config.outDir, searchIndexFile(locale)), index);
+    if (locale !== undefined && position === 0) {
+      await Bun.write(join(config.outDir, searchIndexFile()), index);
     }
   }
 

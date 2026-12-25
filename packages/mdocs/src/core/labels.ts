@@ -22,6 +22,14 @@ export interface Labels {
   readonly redirect: string;
   readonly propsName: string;
   readonly staticChrome: string;
+  readonly search: string;
+  readonly searchField: string;
+  readonly searchResults: string;
+  readonly searchLoading: string;
+  readonly searchError: string;
+  readonly searchNone: string;
+  readonly searchOne: string;
+  readonly searchMany: string;
 }
 
 export const LABELS: Readonly<Record<"en" | "fr", Labels>> = {
@@ -49,6 +57,14 @@ export const LABELS: Readonly<Record<"en" | "fr", Labels>> = {
     redirect: "Continue to the documentation",
     propsName: "Name",
     staticChrome: "Rendered with the static chrome: @standardoc/ui is not installed.",
+    search: "Search",
+    searchField: "Search the documentation",
+    searchResults: "Search results",
+    searchLoading: "Loading…",
+    searchError: "Could not load the search index.",
+    searchNone: "No results.",
+    searchOne: "1 result.",
+    searchMany: "{count} results.",
   },
   fr: {
     documentation: "Documentation",
@@ -74,6 +90,14 @@ export const LABELS: Readonly<Record<"en" | "fr", Labels>> = {
     redirect: "Continuer vers la documentation",
     propsName: "Nom",
     staticChrome: "Rendu avec le chrome statique : @standardoc/ui n'est pas installé.",
+    search: "Rechercher",
+    searchField: "Rechercher dans la documentation",
+    searchResults: "Résultats de la recherche",
+    searchLoading: "Chargement…",
+    searchError: "L'index de recherche n'a pas pu être chargé.",
+    searchNone: "Aucun résultat.",
+    searchOne: "1 résultat.",
+    searchMany: "{count} résultats.",
   },
 };
 

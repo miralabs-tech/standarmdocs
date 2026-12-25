@@ -406,18 +406,27 @@ body {
 /* ------------------------------------------------------------------------- */
 
 /*
- * Two empty mount points, one in the sidebar and one in the compact bar, and both
- * hidden until the ui package has mounted the palette's trigger into them and
- * raised its flag on `<html>`. Without script, or under `--chrome=static`, they
- * stay empty and take no room. The palette itself lives in the UI package's sheet.
+ * The chrome renders the triggers, one in the sidebar and one in the compact bar,
+ * and both stay hidden until the script raises its flag on `<html>`. The
+ * sidebar's keeps its room while the script is on its way, so the column does not
+ * shift.
  */
 .mira-docs__search,
 .mira-docs__bar-search {
   display: none;
 }
 
+@media (scripting: enabled) {
+  .mira-docs__search:not(:empty) {
+    display: block;
+    visibility: hidden;
+    margin-block-end: var(--docs-space-4);
+  }
+}
+
 :root[data-mira-search-ready] .mira-docs__search {
   display: block;
+  visibility: visible;
   margin-block-end: var(--docs-space-4);
 }
 
@@ -462,6 +471,141 @@ body {
 
 .mira-docs__bar-search kbd {
   display: none;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Search dialog                                                              */
+/* ------------------------------------------------------------------------- */
+
+.mira-search {
+  inline-size: min(40rem, calc(100vw - 2 * var(--docs-space-4)));
+  max-inline-size: none;
+  max-block-size: 76dvh;
+  margin: 12dvh auto auto;
+  padding: 0;
+  border: var(--docs-border-width-thin) solid var(--docs-border);
+  border-radius: var(--docs-radius-lg);
+  background: var(--docs-elevated);
+  color: var(--docs-fg);
+  overflow: hidden;
+  box-shadow: 0 1rem 3rem rgb(0 0 0 / 0.25);
+}
+
+.mira-search[open] {
+  display: flex;
+}
+
+.mira-search::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+
+.mira-search__panel {
+  flex: 1;
+  min-inline-size: 0;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: var(--docs-space-2);
+  padding: var(--docs-space-3);
+}
+
+.mira-search__input {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding-inline: var(--docs-space-3);
+  border: none;
+  border-radius: var(--docs-radius-md);
+  background: var(--docs-fill);
+  color: inherit;
+  font-family: inherit;
+  font-size: var(--docs-text-base);
+}
+
+.mira-search__input::placeholder {
+  color: var(--docs-muted);
+}
+
+.mira-search__input:focus-visible {
+  outline: var(--docs-focus-ring-width) solid var(--docs-focus-ring-color);
+  outline-offset: calc(-1 * var(--docs-focus-ring-width));
+}
+
+.mira-search__status {
+  margin: 0;
+  padding-inline: var(--docs-space-2);
+  font-size: var(--docs-text-sm);
+  color: var(--docs-muted);
+}
+
+.mira-search__status:empty {
+  display: none;
+}
+
+.mira-search__results {
+  grid-row: 3;
+  min-block-size: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.mira-search__results[hidden] {
+  display: none;
+}
+
+.mira-search__result {
+  display: block;
+  padding: var(--docs-space-2) var(--docs-space-3);
+  border-radius: var(--docs-radius-md);
+  cursor: pointer;
+}
+
+.mira-search__result[aria-selected="true"] {
+  background: var(--docs-fill);
+}
+
+@media (forced-colors: active) {
+  .mira-search__result[aria-selected="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
+.mira-search__result-title {
+  font-weight: var(--docs-font-weight-semibold);
+  color: var(--docs-fg);
+}
+
+.mira-search__result-section {
+  color: var(--docs-muted);
+}
+
+.mira-search__result-snippet {
+  display: block;
+  font-size: var(--docs-text-sm);
+  color: var(--docs-muted);
+  overflow-wrap: anywhere;
+}
+
+.mira-search__result-snippet mark {
+  background: transparent;
+  font-weight: var(--docs-font-weight-semibold);
+  color: var(--docs-accent);
+}
+
+@media (width < 40rem) {
+  .mira-search {
+    inline-size: calc(100vw - 2 * var(--docs-space-2));
+    margin-block-start: var(--docs-space-4);
+  }
+}
+
+@media (pointer: coarse) {
+  :root:has(.mira-search[open]) {
+    overflow: hidden;
+  }
 }
 
 /* ------------------------------------------------------------------------- */

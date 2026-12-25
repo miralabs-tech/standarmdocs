@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { type Axes, type AxisControl, axisControlsFor, DEFAULT_MATRIX } from "../core/axes";
 import { withBase } from "../core/base";
 import type { Labels } from "../core/labels";
-import { SEARCH_MOUNT } from "../core/search";
+import { SEARCH_DIALOG, SEARCH_LIST, SEARCH_MOUNT } from "../core/search";
 import {
   NAV_BAR,
   NAV_ID,
@@ -47,6 +47,8 @@ export interface ChromeProps {
   /** The site's effective matrix, which decides the axis controls shown. Absent, `DEFAULT_MATRIX`. */
   readonly matrix?: readonly Axes[];
   readonly languages?: readonly ChromeLanguage[];
+  /** The URL of the page's search index; absent, the page has no search. */
+  readonly searchIndex?: string;
 }
 
 export interface ChromeLanguage {
@@ -186,15 +188,75 @@ function AxisControls({ controls }: { readonly controls: readonly AxisControl[] 
   );
 }
 
+function SearchTrigger(): ReactNode {
+  const labels = useLabels();
+  return (
+    <button
+      type="button"
+      className="mira-docs__search-trigger"
+      aria-haspopup="dialog"
+      aria-keyshortcuts="Control+K Meta+K"
+    >
+      {labels.search} <kbd>Ctrl K</kbd>
+    </button>
+  );
+}
+
+export function SearchDialog({ index }: { readonly index: string }): ReactNode {
+  const labels = useLabels();
+  return (
+    <dialog className="mira-search" aria-label={labels.search} {...{ [SEARCH_DIALOG]: index }}>
+      <div className="mira-search__panel">
+        <input
+          type="text"
+          className="mira-search__input"
+          role="combobox"
+          aria-label={labels.searchField}
+          placeholder={labels.searchField}
+          aria-expanded="false"
+          aria-controls={SEARCH_LIST}
+          aria-autocomplete="list"
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          inputMode="search"
+          enterKeyHint="go"
+        />
+        <p
+          className="mira-search__status"
+          role="status"
+          data-loading={labels.searchLoading}
+          data-error={labels.searchError}
+          data-none={labels.searchNone}
+          data-one={labels.searchOne}
+          data-many={labels.searchMany}
+        />
+        <ul
+          id={SEARCH_LIST}
+          className="mira-search__results"
+          role="listbox"
+          aria-label={labels.searchResults}
+          hidden
+        />
+      </div>
+    </dialog>
+  );
+}
+
 /**
  * The compact top bar, rendered for everyone and shown below 64rem.
  *
- * It holds the menu button, the site's name and an empty mount point for the
- * search trigger. The button opens the sidebar as a native popover, so it works
- * with no script; an interactive package mounting its own trigger in the same
- * span replaces it.
+ * It holds the menu button, the site's name and the mount of the search trigger,
+ * empty on a page without a search. The button opens the sidebar as a native
+ * popover, so it works with no script.
  */
-export function NavBar({ siteName }: { readonly siteName: string | undefined }): ReactNode {
+export function NavBar({
+  siteName,
+  search = false,
+}: {
+  readonly siteName: string | undefined;
+  readonly search?: boolean;
+}): ReactNode {
   const labels = useLabels();
   return (
     <div className="mira-docs__bar" {...{ [NAV_BAR]: "" }}>
@@ -204,7 +266,9 @@ export function NavBar({ siteName }: { readonly siteName: string | undefined }):
         </button>
       </span>
       {siteName === undefined ? null : <span className="mira-docs__bar-name">{siteName}</span>}
-      <span className="mira-docs__bar-search" {...{ [SEARCH_MOUNT]: "" }} />
+      <span className="mira-docs__bar-search" {...{ [SEARCH_MOUNT]: "" }}>
+        {search ? <SearchTrigger /> : null}
+      </span>
     </div>
   );
 }
@@ -229,6 +293,7 @@ export function StaticChrome({
   base = "/",
   matrix,
   languages,
+  searchIndex,
 }: ChromeProps): ReactNode {
   const { lead, sections } = placeEntries(categories, entries);
   const labels = useLabels();
@@ -240,7 +305,9 @@ export function StaticChrome({
           {degraded}
         </p>
       )}
-      <div className="mira-docs__search" {...{ [SEARCH_MOUNT]: "" }} />
+      <div className="mira-docs__search" {...{ [SEARCH_MOUNT]: "" }}>
+        {searchIndex === undefined ? null : <SearchTrigger />}
+      </div>
       <AxisControls controls={axisControlsFor(matrix ?? DEFAULT_MATRIX)} />
       {languages === undefined || languages.length < 2 ? null : (
         <nav className="mira-docs__languages" aria-label={labels.language}>

@@ -1,15 +1,15 @@
 import type { ApiTables, PageModel, Segment } from "./model";
 
 /**
- * What the search palette reads, and the one contract between the build that
- * writes it and the UI package that loads it.
+ * What the search dialog reads, and the one contract between the build that
+ * writes it and `client/search.ts` that loads it.
  *
  * The index is a list of documents, one per section a reader can land on: the
  * lead of a page, each `##` and `###` of its article, each panel of a tab strip.
  * A hit then links to the heading and not to the top of a long page, which is the
  * whole difference between a search and a list of titles. The format is plain
- * JSON with a version, and no search engine is named here — the UI package picks
- * and tunes its own, so swapping it never touches the build.
+ * JSON with a version, and no search engine is named here — `client/search.ts`
+ * picks and tunes its own, so swapping it never touches the build.
  *
  * Only `import type` from the rest of the kit, on purpose: this file is imported
  * by the browser bundle for its constants, and a value import of the content
@@ -29,11 +29,17 @@ export const SEARCH_INDEX_URL = `/${SEARCH_INDEX_FILE}`;
 /** Bumped when a document gains or loses a field a reader of the index relies on. */
 export const SEARCH_INDEX_VERSION = 1;
 
-/** On each empty element in the chrome where the palette's trigger is mounted. */
+/** On each element in the chrome that holds a search trigger. */
 export const SEARCH_MOUNT = "data-mira-search";
 
-/** Set on `<html>` once the palette is mounted; the stylesheet shows the mounts on it. */
+/** Set on `<html>` once the search is wired; the stylesheet shows the mounts on it. */
 export const SEARCH_READY = "data-mira-search-ready";
+
+/** On the search dialog, holding the URL of the page's index. */
+export const SEARCH_DIALOG = "data-mira-search-index";
+
+/** The id of the results list. */
+export const SEARCH_LIST = "mira:search";
 
 /** One section a reader can land on. */
 export interface SearchDocument {

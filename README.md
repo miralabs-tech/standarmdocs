@@ -98,7 +98,7 @@ Entry points of the package:
 | `@standarx/mdocs/sidebar` | the sidebar contract |
 | `@standarx/mdocs/ask` | the `ask` block protocol |
 | `@standarx/mdocs/react/hydrate`, `/react/registry` | the client half of the islands |
-| `@standarx/mdocs/client/axes`, `/client/tabs`, `/client/toc` | the chrome's small client scripts |
+| `@standarx/mdocs/client/axes`, `/client/tabs`, `/client/toc`, `/client/search` | the chrome's small client scripts |
 | `@standarx/mdocs/styles/docs.css` | the default stylesheet |
 
 ---
@@ -113,6 +113,7 @@ Entry points of the package:
 - **Locales.** `locales: ["en", "fr"]` builds one site per language from `contentDir/<locale>/`, with a language switcher, `hreflang` alternates, a root that redirects to the first language, and an `llms.txt` and a search index per language. The chrome's own strings come in English and French and can be overridden.
 - **llms.txt.** The build writes `llms.txt` (following [llmstxt.org](https://llmstxt.org)), `llms-full.txt` and an `index.md` beside every page, written from the source Markdown rather than from the HTML.
 - **Auto chrome.** The sidebar, the table of contents, the axis switcher and the See also list are rendered for you. `--chrome=auto` is the default and wires the interactive behaviours when the optional interactive package resolves, and stays static without a banner when it does not. On a narrow screen the sidebar folds behind a menu button that needs no script.
+- **Search.** Every built site has its own search, `--chrome=static` included: Ctrl+K (⌘K on a Mac) or the button in the sidebar and the top bar opens it. There is one index per language, loaded on the first open, and nothing to configure. It needs script.
 - **Tab strips.** `tabs: ["Keyboard", "Parts", "Props"]` folds the trailing `##` sections of a page into a tab strip.
 - **A script hook.** `scripts` lists modules the generated entry bundles for their side effects, on every page.
 - **GitHub anchors.** `headingSlugs: "github"` gives the anchors GitHub renders for the same Markdown.
@@ -245,7 +246,7 @@ export default defineConfig({
 - **Root.** `index.html` at the top redirects to the first locale (`<meta http-equiv="refresh">`, a canonical link and a plain link). `<html lang>` is the page's locale.
 - **Switcher.** When there are several locales, the sidebar starts with a language list. Each link goes to the same page in that locale when it exists, otherwise to that locale's home. A page with a translation also carries `<link rel="alternate" hreflang>` for each language it exists in, itself included.
 - **Labels.** The chrome's strings (axis switch, contents, See also, Show code, props table headings, the language switcher) come from a dictionary for each locale: `en` and `fr` ship with the package, a locale with no dictionary reads English, and `fr-CA` reads `fr`. `labels` overrides single entries per locale; `localeName` is what the switcher calls the locale, which is the locale code when neither the package nor `labels` names it. The category labels and blurbs follow the locale through `labels` and `blurbs` on each entry of `categories`, the generated Markdown (See also, props table headings) and the static-chrome banner use the locale's dictionary too, and only the page text itself is yours to translate.
-- **Output.** `llms.txt` and `llms-full.txt` are written under each `/<locale>/`, and the ones at the top are the first locale's. When the interactive package resolves, `search-index.<locale>.json` is written for each locale at the top of the output, and `search-index.json` holds the first locale's pages.
+- **Output.** `llms.txt` and `llms-full.txt` are written under each `/<locale>/`, and the ones at the top are the first locale's. `search-index.<locale>.json` is written for each locale at the top of the output, and `search-index.json` holds the first locale's pages.
 - **`mdocs dev`.** It reads `locales` from the config like `mdocs build` does. `--root` and `locales` cannot be combined: `mdocs dev` stops with an error when both are given.
 
 ---
@@ -272,7 +273,7 @@ await build(config, { chrome: "auto", mode: "production" });
 - Front matter is a small YAML subset: `key: value` lines, one level of nesting (`sidebar:` then `  order: 2`) and one-line `[a, b]` lists. Block sequences are not read.
 - Demos are React 19 modules. Another framework needs another renderer.
 - A demo is bundled with the page's client script and split into its own chunk; a specifier the bundler cannot follow statically is not split.
-- The static chrome has no search. Search and the other live behaviours come from an optional interactive package that is not part of this repository.
+- The live behaviours beyond the chrome's own, such as the navigation drawer and answering questions, come from an optional interactive package that is not part of this repository.
 - `ask` fences render only in `mdocs dev`; a build drops them from the pages and from the Markdown.
 - `mdocs dev` ignores `base` and serves at the root.
 
