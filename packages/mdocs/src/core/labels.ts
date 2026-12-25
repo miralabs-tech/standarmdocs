@@ -1,5 +1,6 @@
 export interface Labels {
   readonly documentation: string;
+  readonly menu: string;
   readonly theme: string;
   readonly density: string;
   readonly auto: string;
@@ -26,6 +27,7 @@ export interface Labels {
 export const LABELS: Readonly<Record<"en" | "fr", Labels>> = {
   en: {
     documentation: "Documentation",
+    menu: "Menu",
     theme: "Theme",
     density: "Density",
     auto: "Auto",
@@ -50,6 +52,7 @@ export const LABELS: Readonly<Record<"en" | "fr", Labels>> = {
   },
   fr: {
     documentation: "Documentation",
+    menu: "Menu",
     theme: "Thème",
     density: "Densité",
     auto: "Auto",

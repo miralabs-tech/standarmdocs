@@ -11,7 +11,8 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { axisControlsFor, MIRALABS_MATRIX } from "../src/core/axes";
-import { orderEntries, SIDEBAR_CLOSED_KEY, SIDEBAR_SCROLL_KEY } from "../src/core/sidebar";
+import { LABELS } from "../src/core/labels";
+import { NAV_ID, orderEntries, SIDEBAR_CLOSED_KEY, SIDEBAR_SCROLL_KEY } from "../src/core/sidebar";
 import {
   type ChromeEntry,
   type ChromeProps,
@@ -19,6 +20,7 @@ import {
   placeEntries,
   StaticChrome,
 } from "../src/react/chrome";
+import { LabelsContext } from "../src/react/labels-context";
 
 const CATEGORIES = [{ slug: "overlays", label: "Overlays", blurb: "Surfaces that leave the flow." }];
 
@@ -173,6 +175,23 @@ describe("the axis controls", () => {
     const html = render({ matrix: MIRALABS_MATRIX });
     expect(html).toContain('data-mira-axis="theme"');
     expect(html).toContain('data-mira-axis="density"');
+  });
+});
+
+describe("the menu button", () => {
+  const bar = (labels = LABELS.en): string =>
+    renderToStaticMarkup(
+      createElement(LabelsContext, { value: labels }, createElement(NavBar, { siteName: "Docs" })),
+    );
+
+  it("targets the sidebar's own id", () => {
+    expect(bar()).toContain(`popoverTarget="${NAV_ID}"`);
+    expect(render()).toContain(`id="${NAV_ID}" popover="auto"`);
+  });
+
+  it("takes its label from the labels context", () => {
+    expect(bar()).toContain('aria-label="Menu"');
+    expect(bar({ ...LABELS.en, menu: "Sommaire" })).toContain('aria-label="Sommaire"');
   });
 });
 
