@@ -17,6 +17,10 @@
  *    category holding the current page is always unfolded — a page a reader is
  *    on is never hidden from them by a choice they made on another one.
  *
+ * Below the breakpoint the column is a popover menu: the script places it when
+ * it opens, and closes it when the page comes back from the Back button's cache
+ * or the viewport widens past the breakpoint.
+ *
  * It is an inline script rendered *inside* the sidebar, after its markup, for
  * the reason the axis boot script is inline in `<head>`: a module is deferred
  * by definition, and a scroll restored after first paint is a column that jumps
@@ -39,6 +43,21 @@ export const SIDEBAR_CLOSED_KEY = "standardoc:sidebar:closed";
 /** On each category's `<details>`, the slug the closed list refers to. */
 export const SIDEBAR_CATEGORY = "data-category";
 
+/** On the compact top bar the chrome renders, shown below 64rem. */
+export const NAV_BAR = "data-mira-bar";
+
+/** On the element inside the bar holding the native menu button; an interactive package replaces it by mounting its own trigger there. */
+export const NAV_MENU = "data-mira-bar-menu";
+
+/** Set on `<html>` once the drawer is mounted. A contract kept for the interactive package; the stylesheet no longer reads it. */
+export const NAV_READY = "data-mira-drawer-ready";
+
+/** Where the sidebar becomes a menu. The stylesheet spells the same breakpoint in `rem`. */
+export const NAV_NARROW = "(width < 64rem)";
+
+/** The sidebar element's id, which the menu button targets; neither heading slug style can produce a `:`, so no heading can take it. */
+export const NAV_ID = "mira:nav";
+
 /**
  * The script's body, taking the sidebar element as `s`.
  *
@@ -52,16 +71,23 @@ export const SIDEBAR_BOOT_BODY = [
   "var list=closed();for(var i=0;i<list.length;i++){var d=s.querySelector('details['+A+'=\"'+String(list[i]).replace(/[^\\w-]/g,\"\")+'\"]');if(d)d.removeAttribute(\"open\")}",
   "var cur=s.querySelector('[aria-current=\"page\"]');",
   "var own=cur&&cur.closest(\"details\");if(own)own.setAttribute(\"open\",\"\");",
+  "function place(){",
   "var top=null;try{top=sessionStorage.getItem(K)}catch(e){}",
   "if(top!==null)s.scrollTop=+top;",
   // The link's own box against the column's: scrolled by arithmetic on the
   // column alone, never by `scrollIntoView`, which would also scroll every
   // ancestor and move the page under a reader who has not touched it.
   "if(cur){var r=cur.getBoundingClientRect(),b=s.getBoundingClientRect();if(r.top<b.top||r.bottom>b.bottom)s.scrollTop+=r.top-b.top-(b.height-r.height)/2}",
+  "}",
+  "place();",
   "s.addEventListener(\"scroll\",function(){try{sessionStorage.setItem(K,String(s.scrollTop))}catch(e){}},{passive:true});",
   // `toggle` does not bubble; captured at the column instead of listened to on
   // each `<details>`, which is the same one-listener rule the axis switch keeps.
-  "s.addEventListener(\"toggle\",function(e){var d=e.target;if(!d||!d.getAttribute||d.getAttribute(A)===null)return;var slug=d.getAttribute(A);var next=closed().filter(function(x){return x!==slug});if(!d.open)next.push(slug);try{localStorage.setItem(C,JSON.stringify(next))}catch(e){}},true);",
+  "s.addEventListener(\"toggle\",function(e){if(e.target===s){if(e.newState===\"open\")place();return}var d=e.target;if(!d||!d.getAttribute||d.getAttribute(A)===null)return;var slug=d.getAttribute(A);var next=closed().filter(function(x){return x!==slug});if(!d.open)next.push(slug);try{localStorage.setItem(C,JSON.stringify(next))}catch(e){}},true);",
+  "if(s.popover){",
+  "window.addEventListener(\"pageshow\",function(e){if(e.persisted)s.hidePopover()});",
+  `window.matchMedia(${JSON.stringify(NAV_NARROW)}).addEventListener("change",function(){s.hidePopover()});`,
+  "}",
 ].join("");
 
 /** The inline script, as rendered inside the sidebar. */
@@ -81,15 +107,3 @@ export function orderEntries<T extends { readonly route: string; readonly order?
     .toSorted((a, b) => (a.order ?? 0) - (b.order ?? 0) || a.route.localeCompare(b.route));
   return [...ordered, ...entries.filter((entry) => entry.order === undefined)];
 }
-
-/** On the compact top bar the chrome renders, which only a script ever shows. */
-export const NAV_BAR = "data-mira-bar";
-
-/** On the empty element inside the bar where the navigation drawer's trigger is mounted. */
-export const NAV_MENU = "data-mira-bar-menu";
-
-/** Set on `<html>` once the drawer is mounted; the stylesheet swaps the sidebar for the bar on it. */
-export const NAV_READY = "data-mira-drawer-ready";
-
-/** Where the sidebar becomes a drawer. The stylesheet spells the same breakpoint in `rem`. */
-export const NAV_NARROW = "(width < 64rem)";

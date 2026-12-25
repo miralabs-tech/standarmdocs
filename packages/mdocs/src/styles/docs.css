@@ -107,6 +107,7 @@
   --docs-text-2xl: 2.25rem;
 
   --docs-sidebar-width: 17.5rem;
+  --docs-bar-height: 3.5rem;
   /*
    * 45rem is the usual prose measure and it is wrong for these pages: every one
    * of them ends in a three-column props table read from the source, and at
@@ -162,11 +163,17 @@ body {
  * worth having.
  */
 .mira-docs__sidebar {
+  /* It is a `[popover]`, so the browser's own box for one is undone here. */
+  display: block;
   position: sticky;
-  top: 0;
+  inset: 0 auto auto;
   overflow-y: auto;
+  width: auto;
   height: 100vh;
+  margin: 0;
   padding: var(--docs-space-6) var(--docs-space-4);
+  border: none;
+  color: inherit;
   border-inline-end: var(--docs-border-width-thin) solid var(--docs-border);
   background: var(--docs-bg);
 }
@@ -1110,18 +1117,23 @@ body {
   }
 }
 
+/* The bar is in every page and is not shown at 64rem and up, where the sidebar
+   is a persistent column. */
+.mira-docs__bar {
+  display: none;
+}
+
 /* ------------------------------------------------------------------------- */
 /* Narrow viewports                                                           */
 /* ------------------------------------------------------------------------- */
 
 /*
- * Below 64rem the sidebar stops being a column and becomes the top of the
- * document. With no script it is still the whole navigation, in the flow.
- *
- * With script the client module mounts a drawer and raises
- * `data-mira-drawer-ready` on `<html>`; only then does the column give way to the
- * compact bar, so the menu button is never on screen before it can be pressed.
- * The breakpoint is spelled in `rem` in `core/sidebar.ts` too, as `NAV_NARROW`.
+ * Below 64rem the sidebar stops being a column. The bar shows, and its button
+ * opens the sidebar as a popover, with no script. The menu opens under the bar,
+ * so the same button closes it. Every rule on it goes through the `+`: a chrome
+ * rendered without its bar, or a browser without popover, keeps the sidebar in
+ * the flow as the top of the document. The breakpoint is spelled in `rem` in
+ * `core/sidebar.ts` too, as `NAV_NARROW`.
  *
  * The page is a plain block here and not a one-column grid: a grid at
  * `min-height: 100vh` stretches its auto rows to fill the screen, which left a
@@ -1144,34 +1156,48 @@ body {
     padding: var(--docs-space-6) var(--docs-space-4) var(--docs-space-16);
   }
 
-  :root[data-mira-drawer-ready] .mira-docs > .mira-docs__sidebar {
-    display: none;
-  }
+  @supports selector(:popover-open) {
+    :root {
+      scroll-padding-block-start: var(--docs-bar-height);
+    }
 
-  :root[data-mira-drawer-ready] .mira-docs__bar {
-    display: flex;
-    position: sticky;
-    top: 0;
-    z-index: var(--docs-z-sticky);
-    align-items: center;
-    gap: var(--docs-space-3);
-    padding: var(--docs-space-2) var(--docs-space-4);
-    border-block-end: var(--docs-border-width-thin) solid var(--docs-border);
-    background: var(--docs-bg);
+    .mira-docs__bar {
+      display: flex;
+      position: sticky;
+      top: 0;
+      z-index: var(--docs-z-sticky);
+      align-items: center;
+      gap: var(--docs-space-3);
+      block-size: var(--docs-bar-height);
+      padding-inline: var(--docs-space-4);
+      border-block-end: var(--docs-border-width-thin) solid var(--docs-border);
+      background: var(--docs-bg);
+    }
+
+    .mira-docs__bar + .mira-docs__sidebar {
+      position: fixed;
+      inset-block: var(--docs-bar-height) 0;
+      inset-inline: 0 auto;
+      width: min(20rem, 85vw);
+      border-block-end: none;
+      border-inline-end: var(--docs-border-width-thin) solid var(--docs-border);
+      overscroll-behavior: contain;
+    }
+
+    .mira-docs__bar + .mira-docs__sidebar:not(:popover-open) {
+      display: none;
+    }
+
+    .mira-docs__bar + .mira-docs__sidebar::backdrop {
+      inset-block-start: var(--docs-bar-height);
+      background: rgb(0 0 0 / 0.3);
+    }
   }
 }
 
 /* ------------------------------------------------------------------------- */
 /* Navigation drawer                                                          */
 /* ------------------------------------------------------------------------- */
-
-/*
- * The bar is in every page and is shown on none of them without script, nor at
- * 64rem and up, where the sidebar is a persistent column.
- */
-.mira-docs__bar {
-  display: none;
-}
 
 .mira-docs__bar-name {
   font-weight: var(--docs-font-weight-semibold);

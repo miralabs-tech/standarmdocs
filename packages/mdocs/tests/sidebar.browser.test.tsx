@@ -41,8 +41,9 @@ function mount(current: string): HTMLElement {
   const sidebar = host.querySelector<HTMLElement>(".mira-docs__sidebar");
   if (sidebar === null) throw new Error("the chrome rendered no sidebar");
   // The column as the stylesheet makes it: a scroller of fixed height. The sheet
-  // itself is not loaded here, so the two properties that matter are set by hand.
-  sidebar.style.cssText = "height:240px;overflow-y:auto";
+  // itself is not loaded here, so the properties that matter are set by hand,
+  // including the box the browser would hide as a closed popover.
+  sidebar.style.cssText = "display:block;position:static;height:240px;overflow-y:auto";
   return sidebar;
 }
 

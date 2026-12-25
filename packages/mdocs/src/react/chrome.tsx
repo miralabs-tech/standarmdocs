@@ -5,6 +5,7 @@ import type { Labels } from "../core/labels";
 import { SEARCH_MOUNT } from "../core/search";
 import {
   NAV_BAR,
+  NAV_ID,
   NAV_MENU,
   orderEntries,
   SIDEBAR_CATEGORY,
@@ -186,18 +187,22 @@ function AxisControls({ controls }: { readonly controls: readonly AxisControl[] 
 }
 
 /**
- * The compact top bar, rendered for everyone and shown to no one without script.
+ * The compact top bar, rendered for everyone and shown below 64rem.
  *
- * It holds an empty mount point for the drawer's trigger, the site's name and an
- * empty mount point for the search trigger. The stylesheet keeps it out of the
- * layout until the client module has mounted the trigger, so a reader with no
- * script never sees a control that does nothing and keeps the sidebar in the flow
- * at every width.
+ * It holds the menu button, the site's name and an empty mount point for the
+ * search trigger. The button opens the sidebar as a native popover, so it works
+ * with no script; an interactive package mounting its own trigger in the same
+ * span replaces it.
  */
 export function NavBar({ siteName }: { readonly siteName: string | undefined }): ReactNode {
+  const labels = useLabels();
   return (
     <div className="mira-docs__bar" {...{ [NAV_BAR]: "" }}>
-      <span {...{ [NAV_MENU]: "" }} />
+      <span {...{ [NAV_MENU]: "" }}>
+        <button type="button" className="mira-docs__menu" popoverTarget={NAV_ID} aria-label={labels.menu}>
+          <span aria-hidden="true">{"☰"}</span>
+        </button>
+      </span>
       {siteName === undefined ? null : <span className="mira-docs__bar-name">{siteName}</span>}
       <span className="mira-docs__bar-search" {...{ [SEARCH_MOUNT]: "" }} />
     </div>
@@ -209,7 +214,8 @@ export function NavBar({ siteName }: { readonly siteName: string | undefined }):
  *
  * A navigation that needed hydrating would be inert to a keyboard until its
  * script arrived, on a site whose subject is keyboard behaviour. So the sidebar
- * is anchors, and it works with the script blocked.
+ * is anchors, and it works with the script blocked. The narrow screen's menu is
+ * the same element as the column, opened by the platform.
  *
  * This is what every build renders. The ui package only adds behaviour on top
  * of this markup, so the fallback half of `--chrome=` is exercised by every build
@@ -228,7 +234,7 @@ export function StaticChrome({
   const labels = useLabels();
 
   return (
-    <div className="mira-docs__sidebar">
+    <div className="mira-docs__sidebar" id={NAV_ID} popover="auto">
       {degraded === null ? null : (
         <p className="mira-docs__banner" role="status">
           {degraded}
