@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { chromeState } from "../../src/cli/build";
 import { labelsFor } from "../../src/index";
 
-const ui = { search: "search.css" } as unknown as Parameters<typeof chromeState>[1];
+const ui = { ask: "ask.css" } as unknown as Parameters<typeof chromeState>[1];
 
 describe("chromeState", () => {
   it("says nothing under auto, whether ui resolves or not", () => {

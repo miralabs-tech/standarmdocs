@@ -171,8 +171,14 @@ describe("a public build", () => {
     expect(full).toBe(`Source: /index.md\n\n${read("index.md")}\n---\n\nSource: /guide/setup/index.md\n\n${read("guide/setup/index.md")}`);
   });
 
-  it("writes no search index and links no search stylesheet under the static chrome", () => {
-    expect(existsSync(join(out, "search-index.json"))).toBe(false);
+  it("writes the search index and the dialog under the static chrome, with no question in it", () => {
+    const text = read("search-index.json");
+    const index = JSON.parse(text) as { version: number; documents: { route: string }[] };
+    expect(index.version).toBe(1);
+    expect([...new Set(index.documents.map((entry) => entry.route))].toSorted()).toEqual(["/", "/guide/setup"]);
+    expect(text).not.toContain("Which store?");
+    expect(text).not.toContain("Which tabbed?");
+    expect(read("index.html")).toContain('data-mira-search-index="/search-index.json"');
     expect(read("index.html")).not.toContain("search.css");
   });
 

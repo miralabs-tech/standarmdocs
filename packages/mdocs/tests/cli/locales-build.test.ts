@@ -88,6 +88,19 @@ describe("the language of a page", () => {
   });
 });
 
+describe("the search of a locale", () => {
+  it("writes an index per locale, and the first one's at the top", () => {
+    expect(read("search-index.json")).toBe(read("search-index.en.json"));
+    expect(existsSync(join(dist, "search-index.fr.json"))).toBe(true);
+  });
+
+  it("points each page's dialog at its locale's index, under the base", () => {
+    expect(read("en/guide/a/index.html")).toContain('data-mira-search-index="/docs/search-index.en.json"');
+    expect(read("fr/guide/a/index.html")).toContain('data-mira-search-index="/docs/search-index.fr.json"');
+    expect(read("fr/index.html")).toContain('data-mira-search-index="/docs/search-index.fr.json"');
+  });
+});
+
 describe("the language switcher", () => {
   it("points at the same page in the other locale when it exists", () => {
     const html = read("en/guide/a/index.html");

@@ -110,7 +110,7 @@ describe("a build with base /standarui/", () => {
     expect(files.length).toBe(2);
     for (const file of files) {
       const html = readFileSync(file, "utf8");
-      const urls = [...html.matchAll(/\b(?:href|src)="(\/[^"]*)"/g)].map((match) => match[1] ?? "");
+      const urls = [...html.matchAll(/\b(?:href|src|data-mira-search-index)="(\/[^"]*)"/g)].map((match) => match[1] ?? "");
       expect(urls.length, file).toBeGreaterThan(0);
       for (const url of urls) expect(url.startsWith("/standarui/"), `${file}: ${url}`).toBe(true);
     }
@@ -124,6 +124,13 @@ describe("a build with base /standarui/", () => {
     expect(html).toContain('href="/standarui/"');
     expect(read("index.html")).toContain('href="/standarui/guide/setup#top"');
     expect(read("index.html")).toContain('href="/standarui/guide/setup"');
+  });
+
+  it("writes the search index and points the dialog at it under the base", () => {
+    expect(existsSync(join(out, "search-index.json"))).toBe(true);
+    for (const file of htmlFiles(out)) {
+      expect(readFileSync(file, "utf8"), file).toContain('data-mira-search-index="/standarui/search-index.json"');
+    }
   });
 
   it("writes the base on <html>", () => {

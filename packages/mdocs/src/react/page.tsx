@@ -1,7 +1,7 @@
 import type { ComponentType, ReactNode } from "react";
 import { type Labels, LABELS } from "../core/labels";
 import type { ApiTables, PageModel, Segment } from "../core/model";
-import { type ChromeProps, NavBar, StaticChrome } from "./chrome";
+import { type ChromeProps, NavBar, SearchDialog, StaticChrome } from "./chrome";
 import { AskFence } from "./fences/ask";
 import { DemoFence } from "./fences/demo";
 import { HomeFence } from "./fences/home";
@@ -102,7 +102,7 @@ export function Page({ model, chrome, demos, api, islands, sources, labels }: Pa
   return (
     <LabelsContext value={labels ?? LABELS.en}>
       <div className={toc === null ? "mira-docs" : "mira-docs mira-docs--toc"}>
-        <NavBar siteName={chrome.siteName} />
+        <NavBar siteName={chrome.siteName} search={chrome.searchIndex !== undefined} />
         <StaticChrome {...chrome} />
         <main className="mira-docs__main">
           <h1>{model.title}</h1>
@@ -114,6 +114,7 @@ export function Page({ model, chrome, demos, api, islands, sources, labels }: Pa
         </main>
         {toc === null ? null : <TocRail toc={toc} />}
       </div>
+      {chrome.searchIndex === undefined ? null : <SearchDialog index={chrome.searchIndex} />}
     </LabelsContext>
   );
 }

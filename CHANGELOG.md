@@ -3,6 +3,12 @@
 All notable changes to `@standarx/mdocs` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.6.0]
+
+- Every built site has a search, `--chrome=static` included: a native dialog opened by a button in the sidebar and the top bar or by Ctrl+K. The index and the engine are fetched on the first open. `Labels` gains `search`, `searchField`, `searchResults`, `searchLoading`, `searchError`, `searchNone`, `searchOne` and `searchMany`, and `minisearch` is now a dependency.
+- The build no longer calls `wireSearch` of an interactive package nor links its `search.css`. The package keeps its navigation drawer and its questions.
+- `ChromeProps` gains `searchIndex`, the URL of a page's index. A page rendered through the API without it has no search.
+
 ## [0.5.2]
 
 - On a screen narrower than 64rem the sidebar folds behind a menu button in a sticky top bar. It is a native popover and needs no script; `Labels` gains `menu`. An interactive package that mounts its own trigger in the bar still replaces the button.

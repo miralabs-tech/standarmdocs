@@ -117,6 +117,16 @@ describe("the built scripts", () => {
     expect(chunks.length).toBeGreaterThan(1);
   });
 
+  it("splits the search engine out of the entry chunk", () => {
+    const rest = chunks
+      .filter((name) => name !== entryName)
+      .map((name) => fs.readFileSync(path.join(assets, name), "utf8"))
+      .join("\n");
+
+    expect(entry).not.toContain("MiniSearch: duplicate ID");
+    expect(rest).toContain("MiniSearch: duplicate ID");
+  });
+
   it("bundles the site's own script into the entry every page loads", () => {
     // Asserted on the entry chunk and not on a file in `assets`, because that is
     // the difference between `scripts` and `stylesheets`: a stylesheet is copied
