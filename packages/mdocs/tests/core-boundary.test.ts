@@ -26,6 +26,29 @@ describe("core boundary", () => {
     expect(forbiddenImports(source)).toEqual([]);
   });
 
+  it("flags relative imports from core into react, cli and client", () => {
+    const source = [
+      'import { placeEntries } from "../react/chrome";',
+      'import type { SiteConfig } from "../../cli/config";',
+      "export { wireTabs } from '../client/tabs';",
+      'export * from "../react";',
+      'import { wireToc } from "../../client/toc";',
+    ].join("\n");
+    expect(forbiddenImports(source)).toEqual(["../react", "../../cli", "../client", "../react", "../../client"]);
+  });
+
+  it("lets core import its own files, and names that only look the same", () => {
+    const source = [
+      'import { withBase } from "../base";',
+      'import { parseAsk } from "./ask-block";',
+      'import { reactive } from "../reactive";',
+      'import { hints } from "../client-hints/index";',
+      'import { fold } from "./react/fold";',
+      'import { a } from "ab/react/a";',
+    ].join("\n");
+    expect(forbiddenImports(source)).toEqual([]);
+  });
+
   it("lets src/react use React and rejects @miralabs-ui", () => {
     const source = [
       'import { useState } from "react";',
