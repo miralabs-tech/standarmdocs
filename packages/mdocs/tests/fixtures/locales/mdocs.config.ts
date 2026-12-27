@@ -5,6 +5,7 @@ export default defineConfig({
   demosDir: "demos",
   apiDir: "api",
   siteName: "Locales Fixture",
+  icon: "./logo.svg",
   base: "/docs/",
   locales: ["en", "fr"],
   categories: [{ slug: "guide", label: "Guide", labels: { fr: "Guide d'utilisation" } }],

@@ -3,6 +3,10 @@
 All notable changes to `@standarx/mdocs` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.7.0]
+
+- `icon` in `mdocs.config.ts` names the browser-tab icon; it is copied into the output and linked from every page, the redirect at the top of a site with several languages included.
+
 ## [0.6.0]
 
 - Every built site has a search, `--chrome=static` included: a native dialog opened by a button in the sidebar and the top bar or by Ctrl+K. The index and the engine are fetched on the first open. `Labels` gains `search`, `searchField`, `searchResults`, `searchLoading`, `searchError`, `searchNone`, `searchOne` and `searchMany`, and `minisearch` is now a dependency.
