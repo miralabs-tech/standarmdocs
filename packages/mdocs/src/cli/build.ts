@@ -281,6 +281,10 @@ function resolveTheme(root: string): ThemePackage | null {
   return null;
 }
 
+function resolveAsset(specifier: string, root: string): string {
+  return specifier.startsWith(".") ? join(root, specifier) : Bun.resolveSync(specifier, root);
+}
+
 /**
  * The order is the cascade: `before`, then the config's sheets, then `after`.
  * A sheet whose name was already copied is skipped wherever it comes from, so a
@@ -314,17 +318,27 @@ function copyStylesheets(
   for (const source of before) copy(source);
   for (const specifier of config.stylesheets ?? []) {
     try {
-      copy(
-        specifier.startsWith(".")
-          ? join(config.root, specifier)
-          : Bun.resolveSync(specifier, config.root),
-      );
+      copy(resolveAsset(specifier, config.root));
     } catch {
       console.warn(`stylesheet not resolved, skipped: ${specifier}`);
     }
   }
   for (const source of after) copy(source);
   return hrefs;
+}
+
+function copyIcon(config: ResolvedConfig, base: string): string | undefined {
+  if (config.icon === undefined) return undefined;
+  try {
+    const source = resolveAsset(config.icon, config.root);
+    const name = basename(source);
+    mkdirSync(join(config.outDir, "assets"), { recursive: true });
+    copyFileSync(source, join(config.outDir, "assets", name));
+    return withBase(base, `/assets/${name}`);
+  } catch {
+    console.warn(`icon not resolved, skipped: ${config.icon}`);
+    return undefined;
+  }
 }
 
 export async function build(config: ResolvedConfig, options: BuildOptions): Promise<number> {
@@ -508,6 +522,7 @@ async function buildWith(
       ...(theme === null ? [] : [theme.theme]),
     ],
   );
+  const icon = copyIcon(config, base);
   const matrix = config.matrix ?? DEFAULT_MATRIX;
 
   // Once per locale, before anything is written: a group with no category is a
@@ -593,6 +608,7 @@ async function buildWith(
         description: page.description,
         script,
         stylesheets,
+        ...(icon === undefined ? {} : { icon }),
         head,
         base,
         ...shellOf(page.route),
@@ -640,6 +656,7 @@ async function buildWith(
           description: undefined,
           script,
           stylesheets,
+          ...(icon === undefined ? {} : { icon }),
           head,
           base,
           ...shellOf(home),
@@ -671,6 +688,7 @@ async function buildWith(
         lang: lead.locale,
         href: withBase(base, `/${lead.locale}/`),
         text: lead.labels.redirect,
+        ...(icon === undefined ? {} : { icon }),
       }),
     );
   }

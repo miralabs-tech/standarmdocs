@@ -7,6 +7,7 @@ export interface ShellOptions {
   /** Module script, relative to the page's own directory. */
   readonly script: string;
   readonly stylesheets: readonly string[];
+  readonly icon?: string;
   /** Axes posted on `<html>`, which is where a page-wide default belongs. */
   readonly axes?: Axes;
   /**
@@ -32,6 +33,10 @@ const ESCAPES: Readonly<Record<string, string>> = {
 
 export function escapeAttribute(value: string): string {
   return value.replace(/[&<>"]/g, (character) => ESCAPES[character] ?? character);
+}
+
+function iconLink(icon: string | undefined): string {
+  return icon === undefined ? "" : `\n    <link rel="icon" href="${escapeAttribute(icon)}" />`;
 }
 
 /**
@@ -72,7 +77,7 @@ export function shell(body: string, options: ShellOptions): string {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>${escapeAttribute(options.title)}</title>${description}${links}${alternates}${head}
+    <title>${escapeAttribute(options.title)}</title>${description}${iconLink(options.icon)}${links}${alternates}${head}
     <script type="module" src="${escapeAttribute(options.script)}"></script>
   </head>
   <body>${body}</body>
@@ -85,6 +90,7 @@ export interface RedirectOptions {
   readonly lang: string;
   readonly href: string;
   readonly text: string;
+  readonly icon?: string;
 }
 
 export function redirectPage(options: RedirectOptions): string {
@@ -96,7 +102,7 @@ export function redirectPage(options: RedirectOptions): string {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>${escapeAttribute(options.title)}</title>
     <meta http-equiv="refresh" content="0; url=${href}" />
-    <link rel="canonical" href="${href}" />
+    <link rel="canonical" href="${href}" />${iconLink(options.icon)}
   </head>
   <body><a href="${href}">${escapeAttribute(options.text)}</a></body>
 </html>

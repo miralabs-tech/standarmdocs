@@ -1,6 +1,6 @@
 {
   "name": "@standarx/mdocs",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Markdown documentation sites with live React demos",
   "license": "MIT",
   "repository": {

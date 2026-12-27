@@ -35,6 +35,11 @@ export interface SiteConfig {
    * was written against had its name compiled into `build.ts` until 2026-09-09.
    */
   readonly siteName?: string;
+  /**
+   * The browser-tab icon: a package specifier or a path starting with `./`, copied
+   * into the output and linked from every page. Left out, no page declares one.
+   */
+  readonly icon?: string;
   readonly categories: readonly ChromeCategory[];
   /** Overrides the matrix every ```demo fence is rendered over. */
   readonly matrix?: readonly Axes[];

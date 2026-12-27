@@ -65,6 +65,18 @@ describe("the top of the site", () => {
   });
 });
 
+describe("the icon of the site", () => {
+  it("is linked under the base from every page, the redirect included", () => {
+    for (const file of ["en/index.html", "en/guide/a/index.html", "fr/guide/a/index.html", "index.html"]) {
+      expect(read(file), file).toContain('<link rel="icon" href="/docs/assets/logo.svg" />');
+    }
+  });
+
+  it("is copied into the output", () => {
+    expect(read("assets/logo.svg")).toBe(readFileSync(join(fixture, "logo.svg"), "utf8"));
+  });
+});
+
 describe("the language of a page", () => {
   it("is on <html>", () => {
     expect(read("en/guide/a/index.html")).toContain('<html lang="en" data-mdocs-base="/docs/">');

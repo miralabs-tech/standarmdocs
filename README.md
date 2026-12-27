@@ -133,6 +133,7 @@ Entry points of the package:
 | `outDir` | `string?` | The output folder. Default `dist`. `--out=<dir>` overrides it. |
 | `base` | `string?` | The path the site is served under, such as `"/docs/"`. A leading and a trailing slash are added; a value with `://`, `?` or `#` is refused. Default `"/"`. `--base=<path>` overrides it, and `mdocs dev` ignores it. |
 | `siteName` | `string?` | Appended to every page title as `<page> — <siteName>`. Left out, a page is titled by itself. |
+| `icon` | `string?` | The browser-tab icon: a package specifier or a path starting with `./`, such as `"./logo.svg"`, copied into the output and linked from every page. Left out, no page declares one. |
 | `categories` | `{ slug, label, blurb?, labels?, blurbs? }[]` | The sidebar groups, in order. A page belongs to the category whose `slug` is the name of its parent folder; a category with no page is drawn nowhere. With `locales`, `labels` and `blurbs` map a locale to its own label and blurb, and `label` and `blurb` are the fallback. |
 | `matrix` | `Axes[]?` | Overrides the entries every `demo` fence is rendered over. An entry sets any of `theme` (`"light"` or `"dark"`), `density` (`"desktop"` or `"touch"`), `motion` (`"full"`, `"reduced"` or `"none"`) and `glass` (`"off"`); an axis left out is on auto. The default is a single entry, every axis on auto, so each demo is rendered once. The page's axis switcher shows Theme, plus Density when the matrix sets it. `MIRALABS_MATRIX` (all axes on auto, light, touch, and reduced motion with glass off) is exported for sites that want the four MiraLabs variants. |
 | `tabs` | `string[]?` | The `##` headings that end a page as a tab strip, when they end it in a run. Only the trailing run is folded. Left out, no page has tabs. |
@@ -151,6 +152,7 @@ export default defineConfig({
   apiDir: "api",
   base: "/docs/",
   siteName: "My Docs",
+  icon: "./logo.svg",
   categories: [
     { slug: "guide", label: "Guide" },
     { slug: "reference", label: "Reference", blurb: "Every option." },
@@ -204,7 +206,7 @@ Two roots that claim the same route, or one inside another, are an error naming 
 - With `locales`, every route and every file above is under `<locale>/`, `index.html` at the top is the redirect, and the top-level `llms.txt` and `llms-full.txt` are the first locale's.
 - `llms.txt`: the site name, then one `##` section per sidebar category linking each page's `index.md`.
 - `llms-full.txt`: every page's Markdown in sidebar order, each behind a `Source:` line.
-- `assets/`: the bundled client script, the chunks of the demos and the stylesheets.
+- `assets/`: the bundled client script, the chunks of the demos, the stylesheets and the icon.
 
 Links are root-relative and prefixed by `base` when the site has one.
 
