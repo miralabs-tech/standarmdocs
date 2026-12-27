@@ -11,13 +11,15 @@ import { fileURLToPath } from "node:url";
  * them without React. One convenient import of React, or of a folder built on
  * core, breaks that for the subpath that holds it, and nobody notices until a
  * reader pays for it. So `src/core` may import neither `react`, nor
- * `react-dom`, nor a file of `src/react`, `src/cli` or `src/client`.
+ * `react-dom`, nor a file of `src/react`, `src/cli` or `src/client`, nor the
+ * root entry, which re-exports `src/react`, nor anything by the package's
+ * own name.
  *
  * `@miralabs-ui` stays out of every folder: its packages pull React and a
  * design system in behind them, and a site that wants them installs them.
  */
 const src = join(dirname(fileURLToPath(import.meta.url)), "..", "src");
-const CORE = /^\s*(?:import|export)[\s\S]*?from\s+["'](react|react-dom|@miralabs-ui\/[^/"']+|(?:\.\.\/)+(?:react|cli|client))(?:\/[^"']*)?["']/gm;
+const CORE = /^\s*(?:import|export)[\s\S]*?from\s+["'](react|react-dom|@miralabs-ui\/[^/"']+|@standarx\/mdocs|(?:\.\.\/)+(?:react|cli|client|index(?:\.[cm]?[jt]s)?)|\.\.(?:\/\.\.)*\/?(?=["']))(?:\/[^"']*)?["']/gm;
 const REACT = /^\s*(?:import|export)[\s\S]*?from\s+["'](@miralabs-ui\/[^/"']+)(?:\/[^"']*)?["']/gm;
 
 export type Scope = "core" | "react" | "cli";
@@ -49,7 +51,7 @@ function walkAll(dir: string, found: string[]): string[] {
 function main(): void {
   const failures: string[] = [];
   const rules: readonly [Scope, string][] = [
-    ["core", "src/core must not import React, @miralabs-ui, or a file of src/react, src/cli or src/client — each core subpath loads its own module and no other:"],
+    ["core", "src/core must not import React, @miralabs-ui, the root entry or the package's own name, or a file of src/react, src/cli or src/client — each core subpath loads its own module and no other:"],
     ["react", "src/react must not import @miralabs-ui — the library lives in @standardoc/ui:"],
     ["cli", "src/cli must not import @miralabs-ui — a site that wants it installs it:"],
   ];
@@ -79,7 +81,7 @@ function main(): void {
     process.exit(1);
   }
 
-  console.log("src/core imports neither React, @miralabs-ui, nor the react, cli and client folders; src/react and src/cli import no @miralabs-ui; no file under src names it.");
+  console.log("src/core imports neither React, @miralabs-ui, the root entry, the package's own name, nor the react, cli and client folders; src/react and src/cli import no @miralabs-ui; no file under src names it.");
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) main();
